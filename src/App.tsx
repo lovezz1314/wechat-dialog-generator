@@ -1,12 +1,13 @@
 import { useState, useRef, useCallback } from 'react';
 import { toCanvas } from 'html-to-image';
-import { Download, Copy, Image as ImageIcon, MessageSquare } from 'lucide-react';
+import { Download, Copy, Image as ImageIcon, MessageSquare, Crop } from 'lucide-react';
 import { ImportPanel } from '@/components/ImportPanel';
 import { UserAvatarManager } from '@/components/UserAvatarManager';
 import { MessageEditor } from '@/components/MessageEditor';
 import { SettingsPanel } from '@/components/SettingsPanel';
 import { PhonePreview } from '@/components/PhonePreview';
 import { parseChatRecord } from '@/lib/parser';
+import { wallpaperPresets } from '@/lib/presets';
 import type { ChatUser, ChatMessage, PhoneSettings } from '@/types';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
     unreadCount: 1,
     selfBubbleColor: '#95ec69',
     otherBubbleColor: '#ffffff',
+    background: wallpaperPresets[1].value,
   });
   const [selfId, setSelfId] = useState<number | null>(null);
   const [toast, setToast] = useState('');
@@ -146,7 +148,7 @@ function App() {
 
     // 等待浏览器重新布局
     await new Promise(r => setTimeout(r, 50));
-    const totalH = longshot ? phone.scrollHeight : 2436;
+    const totalH = longshot ? phone.scrollHeight : 2000;
 
     let canvas: HTMLCanvasElement | null = null;
     try {
@@ -240,6 +242,140 @@ function App() {
     }
   }, [showToast, capturePhone]);
 
+  // 仅截取聊天内容区域（去掉顶部导航栏、底部输入栏和手机外壳）
+  const handleCaptureChatArea = useCallback(async () => {
+    const phone = phoneRef.current;
+    if (!phone) return;
+    showToast('正在生成图片...');
+    try {
+      const content = phone.closest('.wc-phone-content') as HTMLElement | null;
+      const wrap = phone.closest('.wc-phone-wrap') as HTMLElement | null;
+      const scaleWrap = phone.closest('.wc-phone-scale-wrap') as HTMLElement | null;
+      if (!content || !wrap) return;
+
+      // 保存原始样式
+      const saved = {
+        ct: content.style.transform, co: content.style.transformOrigin,
+        ww: wrap.style.width, wh: wrap.style.height, wo: wrap.style.overflow,
+        wr: wrap.style.borderRadius, ws: wrap.style.boxShadow, wa: wrap.style.background,
+        sp: scaleWrap?.style.position ?? '', st: scaleWrap?.style.top ?? '',
+        sl: scaleWrap?.style.left ?? '', sw: scaleWrap?.style.width ?? '',
+        sh: scaleWrap?.style.height ?? '',
+        ph: phone.style.height, po: phone.style.overflow,
+        pbr: phone.style.borderRadius, pbs: phone.style.boxShadow,
+        pb: phone.style.background,
+      };
+
+      // 获取各区域元素
+      const topBar = phone.querySelector('.wc-phone-top') as HTMLElement | null;
+      const bottomBar = phone.querySelector('.wc-bottom') as HTMLElement | null;
+      const chatBody = phone.querySelector('.wc-chat-body') as HTMLElement | null;
+
+      // 保存顶部/底部/聊天区的原始样式
+      const savedTopDisplay = topBar?.style.display ?? '';
+      const savedBottomDisplay = bottomBar?.style.display ?? '';
+      const savedChatBody = {
+        pos: chatBody?.style.position ?? '',
+        top: chatBody?.style.top ?? '',
+        bottom: chatBody?.style.bottom ?? '',
+        left: chatBody?.style.left ?? '',
+        right: chatBody?.style.right ?? '',
+        overflowY: chatBody?.style.overflowY ?? '',
+        height: chatBody?.style.height ?? '',
+      };
+
+      // 移除缩放，展开至原始尺寸
+      content.style.transform = 'none';
+      content.style.transformOrigin = '0 0';
+
+      // 去掉手机外壳样式
+      wrap.style.width = '1125px';
+      wrap.style.overflow = 'visible';
+      wrap.style.borderRadius = '0';
+      wrap.style.boxShadow = 'none';
+      wrap.style.background = 'transparent';
+      // 高度由内容撑开
+      wrap.style.height = 'auto';
+
+      if (scaleWrap) {
+        scaleWrap.style.position = 'fixed';
+        scaleWrap.style.top = '0';
+        scaleWrap.style.left = '-9999px';
+        scaleWrap.style.width = '1125px';
+        scaleWrap.style.height = 'auto';
+      }
+
+      // 隐藏顶部导航栏和底部输入栏
+      if (topBar) topBar.style.display = 'none';
+      if (bottomBar) bottomBar.style.display = 'none';
+
+      // 让聊天区域铺满整个容器
+      if (chatBody) {
+        chatBody.style.position = 'relative';
+        chatBody.style.top = '0';
+        chatBody.style.bottom = 'auto';
+        chatBody.style.left = '0';
+        chatBody.style.right = '0';
+        chatBody.style.overflowY = 'visible';
+        chatBody.style.height = 'auto';
+      }
+
+      // 虚拟屏幕样式：细腻阴影 + 圆角
+      phone.style.height = 'auto';
+      phone.style.overflow = 'visible';
+      phone.style.borderRadius = '24px';
+      phone.style.boxShadow = '0 8px 40px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06)';
+
+      // 等待浏览器重新布局
+      await new Promise(r => setTimeout(r, 50));
+      const totalH = phone.scrollHeight;
+
+      const canvas = await toCanvas(phone, {
+        width: 1125,
+        height: totalH,
+        pixelRatio: 1,
+        backgroundColor: '#ffffff',
+      });
+
+      // 还原所有样式
+      content.style.transform = saved.ct; content.style.transformOrigin = saved.co;
+      wrap.style.width = saved.ww; wrap.style.height = saved.wh;
+      wrap.style.overflow = saved.wo; wrap.style.borderRadius = saved.wr;
+      wrap.style.boxShadow = saved.ws; wrap.style.background = saved.wa;
+      if (scaleWrap) {
+        scaleWrap.style.position = saved.sp; scaleWrap.style.top = saved.st;
+        scaleWrap.style.left = saved.sl; scaleWrap.style.width = saved.sw;
+        scaleWrap.style.height = saved.sh;
+      }
+      phone.style.height = saved.ph; phone.style.overflow = saved.po;
+      phone.style.borderRadius = saved.pbr; phone.style.boxShadow = saved.pbs;
+      phone.style.background = saved.pb;
+
+      // 还原顶部和底部显示
+      if (topBar) topBar.style.display = savedTopDisplay;
+      if (bottomBar) bottomBar.style.display = savedBottomDisplay;
+      // 还原聊天区域样式
+      if (chatBody) {
+        chatBody.style.position = savedChatBody.pos;
+        chatBody.style.top = savedChatBody.top;
+        chatBody.style.bottom = savedChatBody.bottom;
+        chatBody.style.left = savedChatBody.left;
+        chatBody.style.right = savedChatBody.right;
+        chatBody.style.overflowY = savedChatBody.overflowY;
+        chatBody.style.height = savedChatBody.height;
+      }
+
+      // 下载
+      const link = document.createElement('a');
+      link.download = '微信聊天记录_' + Date.now() + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('图片已生成并下载！');
+    } catch (e: unknown) {
+      showToast('生成失败：' + (e instanceof Error ? e.message : String(e)));
+    }
+  }, [showToast]);
+
   const hasMessages = messages.length > 0;
 
   return (
@@ -258,6 +394,9 @@ function App() {
           <div className="app-header-actions">
             <button className="btn btn-primary btn-sm" onClick={handleGenerateImage}>
               <Download size={15} /> 生成图片
+            </button>
+            <button className="btn btn-outline btn-sm" onClick={handleCaptureChatArea}>
+              <Crop size={15} /> 仅内容
             </button>
             <button className="btn btn-outline btn-sm" onClick={handleCopyImage}>
               <Copy size={15} /> 复制

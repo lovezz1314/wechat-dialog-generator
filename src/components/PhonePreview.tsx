@@ -218,7 +218,14 @@ export function PhonePreview({ users, messages, settings, selfId, phoneRef, onUp
             </div>
 
             {/* Chat body */}
-            <div className="wc-chat-body" ref={bodyRef}>
+            <div 
+              className="wc-chat-body" 
+              ref={bodyRef}
+              style={settings.background ? { 
+                background: `url("${settings.background}") center/cover no-repeat`,
+                backgroundColor: 'transparent'
+              } : {}}
+            >
               <div className="wc-chat-content">
                 {messages.map((msg) => {
                   if (msg.type === 'time') {

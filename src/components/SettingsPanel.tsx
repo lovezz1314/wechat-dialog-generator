@@ -1,4 +1,5 @@
 import { Settings } from 'lucide-react';
+import { wallpaperPresets } from '@/lib/presets';
 import type { PhoneSettings } from '@/types';
 
 interface SettingsPanelProps {
@@ -56,6 +57,18 @@ export function SettingsPanel({ settings, onSettingsChange }: SettingsPanelProps
               <input type="color" className="form-color" value={settings.otherBubbleColor} onChange={(e) => update({ otherBubbleColor: e.target.value })} />
               <span style={{ fontSize: 13, color: '#6b7280' }}>{settings.otherBubbleColor}</span>
             </div>
+          </div>
+          <div className="form-item">
+            <label className="form-label">聊天背景</label>
+            <select 
+              className="form-input" 
+              value={settings.background || ''} 
+              onChange={(e) => update({ background: e.target.value || null })}
+            >
+              {wallpaperPresets.map((wp, i) => (
+                <option key={i} value={wp.value || ''}>{wp.name}</option>
+              ))}
+            </select>
           </div>
         </div>
       </div>

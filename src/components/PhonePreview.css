@@ -1,4 +1,4 @@
-/* Phone container - scaled from 1125x2436 to 375x812 */
+/* Phone container - scaled from 1125x2000 to 375x667 (9:16) */
 .wc-phone-scale-wrap {
   position: sticky;
   top: 84px;
@@ -6,7 +6,7 @@
 }
 .wc-phone-wrap {
   width: 375px;
-  height: 812px;
+  height: 667px;
   overflow: hidden;
   border-radius: 44px;
   box-shadow:
@@ -23,7 +23,7 @@
 }
 .wc-phone {
   width: 1125px;
-  height: 2436px;
+  height: 2000px;
   background: #ededed;
   position: relative;
   font-size: 36px;
@@ -49,9 +49,9 @@
   bottom: 2px;
 }
 
-/* Status bar 132px */
+/* Status bar 108px */
 .wc-status-bar {
-  height: 132px;
+  height: 108px;
   display: flex;
   align-items: center;
   padding: 0 43px 0 95px;
@@ -97,9 +97,9 @@
   margin-left: 2px;
 }
 
-/* Nav bar 132px */
+/* Nav bar 108px */
 .wc-nav {
-  height: 132px;
+  height: 108px;
   display: flex;
   align-items: center;
   padding: 0 50px;
@@ -156,8 +156,8 @@
 /* Chat body */
 .wc-chat-body {
   position: absolute;
-  top: 264px;
-  bottom: 269px;
+  top: 216px;
+  bottom: 220px;
   left: 0;
   right: 0;
   overflow-y: scroll;
@@ -390,7 +390,7 @@
   width: 100%;
 }
 .wc-bottom-chat {
-  height: 170px;
+  height: 140px;
   border-top: 1px solid #e0e0e0;
 }
 .wc-bottom-inner {
@@ -431,7 +431,7 @@
   opacity: 1;
 }
 .wc-home-indicator {
-  height: 102px;
+  height: 84px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -442,6 +442,6 @@
   height: 15px;
   background: #000;
   border-radius: 10px;
-  margin-top: 63px;
+  margin-top: 45px;
   font-style: normal;
 }

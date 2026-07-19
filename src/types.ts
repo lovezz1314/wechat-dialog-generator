@@ -26,4 +26,5 @@ export interface PhoneSettings {
   unreadCount: number;
   selfBubbleColor: string;
   otherBubbleColor: string;
+  background?: string | null; // 添加背景设置
 }

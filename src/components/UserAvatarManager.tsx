@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Users, Upload, X, UserCheck } from 'lucide-react';
 import { getDefaultAvatar } from '@/lib/parser';
+import { avatarPresets } from '@/lib/presets';
 import type { ChatUser } from '@/types';
 
 interface UserAvatarManagerProps {
@@ -20,6 +21,7 @@ function AvatarCard({ user, index, isSelf, onUpdateAvatar, onRemoveAvatar, onSet
   onSetSelf: (userId: number) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [showPresets, setShowPresets] = useState(false);
   const avatarSrc = user.avatar || getDefaultAvatar(index);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -31,6 +33,11 @@ function AvatarCard({ user, index, isSelf, onUpdateAvatar, onRemoveAvatar, onSet
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleSelectPreset = (avatarUrl: string) => {
+    onUpdateAvatar(user.id, avatarUrl);
+    setShowPresets(false);
   };
 
   return (
@@ -52,6 +59,29 @@ function AvatarCard({ user, index, isSelf, onUpdateAvatar, onRemoveAvatar, onSet
         ? <span className="avatar-tag">自己</span>
         : <button className="avatar-set-self" onClick={() => onSetSelf(user.id)}><UserCheck size={12} /> 设为自己</button>
       }
+      <button className="avatar-preset-btn" onClick={() => setShowPresets(!showPresets)}>
+        {showPresets ? '收起预设' : '选择预设头像'}
+      </button>
+      {showPresets && (
+        <div className="avatar-presets">
+          <div className="preset-group">
+            <span className="preset-label">男生头像</span>
+            <div className="preset-list">
+              {avatarPresets.男.map((url, i) => (
+                <img key={i} src={url} alt="" className="preset-thumb" onClick={() => handleSelectPreset(url)} />
+              ))}
+            </div>
+          </div>
+          <div className="preset-group">
+            <span className="preset-label">女生头像</span>
+            <div className="preset-list">
+              {avatarPresets.女.map((url, i) => (
+                <img key={i} src={url} alt="" className="preset-thumb" onClick={() => handleSelectPreset(url)} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

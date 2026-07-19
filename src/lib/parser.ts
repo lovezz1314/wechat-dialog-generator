@@ -1,4 +1,5 @@
 import type { ChatUser, ChatMessage, MessageType } from '@/types';
+import { avatarPresets } from '@/lib/presets';
 
 const SELF_ALIASES = new Set(['我', '自己', 'me', 'Me', 'ME', 'myself', '本人']);
 const MD_MSG_REG = /^\*\*(.+?)\*\*\s*[：:]\s*(.+)$/;
@@ -36,16 +37,18 @@ function parseSpecialContent(content: string): { type: MessageType; content: str
   return null;
 }
 
-const AVATAR_FILES = [
-  'avatar_1.png',
-  'avatar_2.png',
-  'avatar_3.png',
-  'avatar_4.png',
-];
+// 确定性"伪随机"：给定 seed 返回 [0, 1) 之间的值，确保同一索引始终得到同一头像
+function seededRandom(seed: number): number {
+  const x = Math.sin(seed * 16807) * 10000;
+  return x - Math.floor(x);
+}
 
 export function getDefaultAvatar(index: number): string {
-  const base = import.meta.env.BASE_URL;
-  return `${base}${AVATAR_FILES[index % AVATAR_FILES.length]}`;
+  // index 0（自己/右侧）→ 男，index 1（对方/左侧）→ 女
+  const isMale = index % 2 === 0;
+  const group = isMale ? avatarPresets.男 : avatarPresets.女;
+  const idx = Math.floor(Math.random() * group.length);
+  return group[idx];
 }
 
 interface ParseResult {
@@ -91,9 +94,9 @@ export function parseChatRecord(text: string): ParseResult {
   const users: ChatUser[] = [];
   let nextId = 1;
   if (orderedNames.length > 0) {
-    users.push({ id: nextId++, name: orderedNames[0], avatar: null });
+    users.push({ id: nextId++, name: orderedNames[0], avatar: getDefaultAvatar(0) });
     for (let i = 1; i < orderedNames.length; i++) {
-      users.push({ id: nextId++, name: orderedNames[i], avatar: null });
+      users.push({ id: nextId++, name: orderedNames[i], avatar: getDefaultAvatar(i) });
     }
   }
 
@@ -147,7 +150,7 @@ export function parseChatRecord(text: string): ParseResult {
       } else if (nameMap[nameLower] !== undefined) {
         senderId = nameMap[nameLower];
       } else {
-        const newUser: ChatUser = { id: nextId++, name: rawName, avatar: null };
+        const newUser: ChatUser = { id: nextId++, name: rawName, avatar: getDefaultAvatar(users.length) };
         users.push(newUser);
         nameMap[nameLower] = newUser.id;
         senderId = newUser.id;
@@ -174,7 +177,7 @@ export function parseChatRecord(text: string): ParseResult {
       } else if (nameMap[nameLower] !== undefined) {
         senderId = nameMap[nameLower];
       } else {
-        const newUser: ChatUser = { id: nextId++, name: rawName, avatar: null };
+        const newUser: ChatUser = { id: nextId++, name: rawName, avatar: getDefaultAvatar(users.length) };
         users.push(newUser);
         nameMap[nameLower] = newUser.id;
         senderId = newUser.id;
@@ -193,22 +196,20 @@ export function parseChatRecord(text: string): ParseResult {
 
 export const EXAMPLE_TEXT = `**【3月1日 14:32】**
 
-**张三**：你好，在忙不？有个事想请你帮个忙
+**小明**：在吗？周末有空一起去看电影吗
 
-**李四**：不忙，怎么了？
+**小美**：有空呀，看什么电影？
 
-**张三**：有个项目需要你帮忙处理下数据
+**小明**：《流浪地球3》不错，听说特效特别震撼
 
-**李四**：你说，尽管开口
+**小美**：好啊，我也想去看这个！
 
 **【3月1日 20:18】**
 
-**张三**：资料都发你了，麻烦查收一下
+**小明**：票买好了，周六下午3点，万达影城
 
-**张三**：[图片]https://picsum.photos/400/300
+**小美**：好的，到时候见！
 
-**李四**：收到，我晚上看看
+**小明**：[红包]电影票钱
 
-**李四**：[红包]辛苦费
-
-**张三**：太感谢了兄弟！`;
+**小美**：谢谢老板！😄`;

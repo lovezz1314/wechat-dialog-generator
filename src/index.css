@@ -433,6 +433,65 @@ input[type="range"].form-range::-webkit-slider-thumb:hover {
   background: rgba(7,193,96,0.08);
   border-color: rgba(7,193,96,0.25);
 }
+.avatar-preset-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #007AFF;
+  background: rgba(0,122,255,0.08);
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(0,122,255,0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+}
+.avatar-preset-btn:hover {
+  background: rgba(0,122,255,0.15);
+  border-color: rgba(0,122,255,0.4);
+}
+.avatar-presets {
+  margin-top: 10px;
+  padding: 10px;
+  background: #F9FAFB;
+  border-radius: 12px;
+  border: 1px solid #E5E5EA;
+  width: 100%;
+}
+.preset-group {
+  margin-bottom: 10px;
+}
+.preset-group:last-child {
+  margin-bottom: 0;
+}
+.preset-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B7280;
+  margin-bottom: 6px;
+  display: block;
+}
+.preset-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preset-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+.preset-thumb:hover {
+  border-color: #007AFF;
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(0,122,255,0.3);
+}
 
 /* ===================== PROMPT BLOCK ===================== */
 .prompt-block {
