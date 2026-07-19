@@ -53,7 +53,7 @@ export default defineConfig({
         syncWallpapers()
         console.log('✅ 头像和壁纸已同步到 public 目录')
       },
-      configureServer(server) {
+      configureServer(_server) {
         syncDir(avatarsSrc, avatarsDest)
         syncWallpapers()
       },

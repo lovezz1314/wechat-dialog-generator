@@ -28,7 +28,9 @@ echo -e "${CYAN}========================================${NC}"
 echo ""
 
 # 1. 拉取最新代码
+#git clone git@github.com:lovezz1314/wechat-dialog-generator.git -b main
 echo -e "${YELLOW}[1/4] 拉取最新代码...${NC}"
+cd wechat-dialog-generator
 git pull
 
 # 2. 安装依赖
