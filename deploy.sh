@@ -1,8 +1,14 @@
 #!/bin/bash
 set -e
 
-REPO="git@github.com:lovezz1314/wechat-dialog-generator.git"
-BRANCH="gh-pages"
+# ========================================
+#  wechat-dialog-generator Nginx 部署脚本
+#  域名: http://test.ai.521daima.com/
+#  用法: ./deploy.sh [目标目录]
+#  默认: ./deploy.sh /var/www/html
+# ========================================
+
+NGINX_ROOT="${1:-/var/www/html}"
 DIST_DIR="dist"
 
 # 颜色输出
@@ -13,46 +19,39 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # 检查依赖
-command -v git >/dev/null 2>&1 || { echo -e "${RED}错误: 未安装 git${NC}"; exit 1; }
 command -v node >/dev/null 2>&1 || { echo -e "${RED}错误: 未安装 Node.js${NC}"; exit 1; }
 
 echo -e "${CYAN}========================================${NC}"
-echo -e "${CYAN}  wechat-dialog-generator 部署脚本${NC}"
+echo -e "${CYAN}  wechat-dialog-generator Nginx 部署${NC}"
+echo -e "${CYAN}  目标: ${NGINX_ROOT}${NC}"
 echo -e "${CYAN}========================================${NC}"
 echo ""
 
-# 1. 安装依赖
-echo -e "${YELLOW}[1/3] 安装依赖...${NC}"
+# 1. 拉取最新代码
+echo -e "${YELLOW}[1/4] 拉取最新代码...${NC}"
+git pull
+
+# 2. 安装依赖
+echo -e "${YELLOW}[2/4] 安装依赖...${NC}"
 npm ci 2>/dev/null || npm install
 
-# 2. 构建
-echo -e "${YELLOW}[2/3] 构建项目...${NC}"
+# 3. 构建
+echo -e "${YELLOW}[3/4] 构建项目...${NC}"
 npm run build
 
-# 3. 部署到 gh-pages 分支
-echo -e "${YELLOW}[3/3] 部署到 GitHub Pages (${BRANCH})...${NC}"
+# 4. 部署到 Nginx 目录
+echo -e "${YELLOW}[4/4] 部署到 Nginx (${NGINX_ROOT})...${NC}"
 
-cd "$DIST_DIR"
+if [ ! -d "$NGINX_ROOT" ]; then
+  echo -e "${YELLOW}目标目录不存在，正在创建: ${NGINX_ROOT}${NC}"
+  sudo mkdir -p "$NGINX_ROOT"
+fi
 
-# 初始化 git 仓库
-rm -rf .git
-git init
-git checkout -b "$BRANCH"
-git add -A
-git commit -m "deploy: $(date '+%Y-%m-%d %H:%M:%S')"
-
-# 添加远程仓库并推送
-git remote add origin "$REPO"
-git push -f origin "$BRANCH"
-
-cd ..
-
-# 清理临时 .git
-rm -rf "${DIST_DIR}/.git" 2>/dev/null
+sudo cp -r "${DIST_DIR}/." "$NGINX_ROOT"
 
 echo ""
 echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}  部署完成!${NC}"
-echo -e "${GREEN}  仓库: ${REPO}${NC}"
-echo -e "${GREEN}  分支: ${BRANCH}${NC}"
+echo -e "${GREEN}  域名: http://test.ai.521daima.com/${NC}"
+echo -e "${GREEN}  目录: ${NGINX_ROOT}${NC}"
 echo -e "${GREEN}========================================${NC}"
